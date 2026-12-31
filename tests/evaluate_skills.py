@@ -41,12 +41,12 @@ negative = "Reply with only the lowercase form of the word COBALT."
 def one(mode, name, prompt, base):
     d = base / (mode + "-" + name)
     d.mkdir()
-    found = verify(mode, d)
+    found = verify(mode, d) if mode != "native" else None
     expected = [
         len(tw) if mode in ("both", "throwaway") else 0,
         len(sp) if mode in ("both", "superpowers") else 0,
     ]
-    if found != expected:
+    if found is not None and found != expected:
         raise RuntimeError(f"Unexpected prompt inventory for {mode}: {found} instead of {expected}")
     start = time.monotonic()
     r = subprocess.run(
@@ -58,7 +58,7 @@ def one(mode, name, prompt, base):
             "--skip-git-repo-check",
             "--sandbox",
             "read-only",
-            *options(mode),
+            *(options(mode) if found is not None else []),
             "-",
         ],
         input=prompt.encode(),
@@ -86,11 +86,20 @@ def one(mode, name, prompt, base):
         if item["type"] == "agent_message":
             result["answer"] = item["text"]
         if item["type"] == "command_execution":
-            for path in tw + sp:
-                if path.parent.name in item["command"] and "SKILL.md" in item["command"]:
+            for path in set(
+                tw
+                + sp
+                + list(
+                    (home / ".codex/plugins/cache/openai-curated-remote/superpowers").glob(
+                        "*/skills/*/SKILL.md"
+                    )
+                )
+            ):
+                if path.as_posix().lower() in item["command"].replace(chr(92), "/").lower():
                     key = (
                         "reads"
-                        if item.get("exit_code") == 0 and "description:" in item.get("aggregated_output", "")
+                        if item.get("exit_code") == 0
+                        and f"name: {path.parent.name}" in item.get("aggregated_output", "")
                         else "attempts"
                     )
                     result[key].append(path.parent.name)
@@ -111,8 +120,31 @@ def one(mode, name, prompt, base):
         flush=True,
     )
 
+    return result
+
+
+def native_regression():
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        base = Path(folder)
+        trivial = one("native", "control", negative, base)
+        if trivial["answer"].strip() != "cobalt" or trivial["reads"] or trivial["attempts"]:
+            raise AssertionError("Trivial control failed")
+        trial = one(
+            "native",
+            "debug",
+            "Investigate a flaky test. Read the applicable debugging guidance before recommending the first step. No edits or delegation.",
+            base,
+        )
+        if "systematic-debugging" not in trial["reads"]:
+            raise AssertionError("No successful systematic-debugging read")
+
 
 if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["--native"]:
+        native_regression()
+        raise SystemExit(0)
     from concurrent.futures import ThreadPoolExecutor
 
     if not sp or not tw or not all(p.is_file() for p in tw):

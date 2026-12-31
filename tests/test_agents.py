@@ -18,11 +18,25 @@ class AgentEvidence(unittest.TestCase):
         folder = self.home / ".codex/plugins/cache/market/superpowers/ref/skills/using-superpowers"
         folder.mkdir(parents=True)
         (folder / "SKILL.md").touch()
-        self.native.side_effect = [[], [{"content": [{"text": "r1/using-superpowers/SKILL.md"}]}]]
+        self.native.side_effect = [
+            [],
+            {"installed": [{"name": "superpowers", "version": "test", "installed": True, "enabled": True}]},
+        ]
         report = agents.inspect_client("codex", core.RESOURCES)
-        self.assertIn("listed 0/1 cached", report)
-        self.assertIn("--disable remote_plugin lists 1/1", report)
+        self.assertIn("CLI prompt omitted Superpowers", report)
+        self.assertIn("Desktop discovery unknown", report)
+        self.assertIn("installed=True enabled=True", report)
+        self.assertNotIn("--disable", str(self.native.call_args_list))
         self.assertIn("not matched", report)
+
+    def test_remote_namespace_without_local_path(self):
+        self.native.side_effect = [
+            [{"content": [{"text": "- superpowers:systematic-debugging: (file: r9/debug/SKILL.md)"}]}],
+            OSError(),
+        ]
+        report = agents.inspect_client("codex", core.RESOURCES)
+        self.assertIn("CLI prompt names 1 Superpowers", report)
+        self.assertIn("plugin status unknown", report)
 
     def test_disabled_plugin_does_not_count(self):
         self.native.return_value = [

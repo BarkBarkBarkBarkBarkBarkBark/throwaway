@@ -69,6 +69,14 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(request.url.params["user_id"], "eq." + USER)
         return httpx.Response(200, headers={"content-range": "0-0/1"}, json=[{"workspace_id": WORKSPACE}])
 
+    def test_missing_membership(self):
+        from uuid import UUID
+
+        self.vault.get_password.return_value = "token"
+        result = cloud.run(CONFIG, self.root, "ingest", workspace=UUID(USER))
+        self.assertIn("not authorized", result)
+        self.assertEqual(self.requests[-1], "/rest/v1/workspace_members")
+
     def test_pkce_login(self):
         with patch.object(cloud, "authorization_code", return_value="fixture") as callback:
             self.assertEqual(cloud.session(CONFIG, self.root, "login"), "Connected")

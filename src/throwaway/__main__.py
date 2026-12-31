@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from uuid import UUID
 
 from . import core
 
@@ -12,10 +13,13 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="throwaway")
-    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "libraries", "login", "logout", "sync"])
+    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "libraries", "login", "logout", "sync", "ingest", "retrieve"])
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--search", help="Find literal text in local public upstream snapshots")
+    parser.add_argument("--workspace", type=UUID, help="Authorized HTTPX fixture workspace for ingest or retrieve")
     args = parser.parse_args()
+    if bool(args.workspace) != (args.command in ("ingest", "retrieve")):
+        parser.error("Use --workspace UUID only and always with ingest or retrieve")
     if args.search is not None:
         if args.command != "libraries":
             parser.error("--search requires libraries")
@@ -28,11 +32,11 @@ def main():
     if args.command == "libraries":
         registry = (core.RESOURCES / "standards/libraries.yaml").read_text(encoding="utf8")
         print(json.dumps({"yaml": registry}) if args.json else registry)
-    elif args.command in ("login", "logout", "sync"):
+    elif args.command in ("login", "logout", "sync", "ingest", "retrieve"):
         from . import cloud
-        result = cloud.run(core.settings(), core.DATA, args.command)
+        result = cloud.run(core.settings(), core.DATA, args.command, workspace=args.workspace)
         print(json.dumps({"action": args.command, "result": result}) if args.json else result)
-        if not result.startswith(("Connected", "Memberships refreshed:", "Desktop credentials removed")):
+        if not result.startswith(("Cloud verified", "Connected", "Memberships refreshed:", "Desktop credentials removed")):
             raise SystemExit(1)
     elif args.command == "skills":
         result = sorted(p.parent.name for p in (core.RESOURCES / "skills").glob("*/SKILL.md"))

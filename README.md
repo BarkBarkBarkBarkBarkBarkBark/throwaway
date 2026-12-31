@@ -182,6 +182,12 @@ Use `throwaway libraries` to consult the shared registry. Review changes in
 `standards/libraries.yaml` with source, version, overlap, limitations and test
 evidence. Installation and personal cloud approval are separate decisions.
 
+## Cloud ingestion gate
+
+The [HTTPX fixture](docs/cloud-gate.md) targets authenticated Supabase by default.
+It requires explicit workspace authorization. Local snapshots remain partial
+staging data. Bulk publishing is disabled pending live verification.
+
 ## Search public upstreams
 
 On a machine with a [public snapshot catalog](docs/upstreams.md), run

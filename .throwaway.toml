@@ -14,8 +14,8 @@ pending = "Behavioral evaluation of concern recognition versus casual preference
 
 [protected.TA-003]
 acceptance = "Fresh clients receive canonical instructions. Report disabled and undiscovered skills separately from successful reads."
-tests = ["test_agents.AgentEvidence.test_cached_but_not_in_default_prompt", "test_agents.AgentEvidence.test_disabled_plugin_does_not_count"]
-pending = "Repeat live prompt checks per client and resolve Codex default plugin discovery."
+tests = ["test_agents.AgentEvidence.test_remote_namespace_without_local_path", "test_agents.AgentEvidence.test_cached_but_not_in_default_prompt", "test_agents.AgentEvidence.test_disabled_plugin_does_not_count"]
+pending = "Run tests/evaluate_skills.py --native outside the repository. A successful read requires native execution evidence. Desktop and CLI inventories may disagree."
 
 [protected.TA-004]
 acceptance = "Orientation retrieves applicable methodology and specialist skills once without embedding entire skill files or overwriting guidance."
@@ -60,3 +60,8 @@ pending = "Review real delegation traces, including a false-completion fixture."
 [protected.TA-013]
 acceptance = "Updates remain reversible, preserve behavioral tests, and retain upstream provenance. Measure invocation cost and benefit against controls."
 pending = "Release rollback rehearsal plus separate budgeted tests/evaluate_skills.py trials. No benefit inferred from installation."
+
+[protected.TA-014]
+acceptance = "Publish only to a member workspace via authenticated Supabase. Verify pinned partial data from the server after retries and from a client without a staging file. Never mark the repository complete."
+tests = ["test_cloud.DesktopTests.test_missing_membership", "test_fixture.FixtureTests.test_untrusted_cache", "test_fixture.FixtureTests.test_retry_and_clean_read"]
+pending = "Run tests/fixture_rls.mjs and verify the one-repository fixture with two real identities and an independent clean client before expansion. No bulk publication."

@@ -16,7 +16,7 @@ from supabase_auth import SyncGoTrueClient
 
 CALLBACK = "http://127.0.0.1:43879/auth/callback"
 SIGNED_OUT = "Online · desktop not signed in"
-Action = Literal["login", "logout", "sync", "status"]
+Action = Literal["login", "logout", "sync", "status", "ingest", "retrieve"]
 
 
 def authorization_code(url: str) -> str:
@@ -75,7 +75,7 @@ def vault():
     return backend
 
 
-def run(config: dict[str, str], data: Path, action: Action) -> str:
+def run(config: dict[str, str], data: Path, action: Action, *, workspace: UUID | None = None) -> str:
     if not config:
         return "Set up project"
     if os.name != "nt":
@@ -84,7 +84,7 @@ def run(config: dict[str, str], data: Path, action: Action) -> str:
         data.mkdir(parents=True, exist_ok=True)
         # Supabase rotates refresh tokens. Serialize tray and CLI operations.
         with FileLock(data / "session.lock", timeout=1):
-            return session(config, data, action)
+            return session(config, data, action, workspace=workspace)
     except Timeout:
         return "Desktop sign-in busy"
     except TimeoutError:
@@ -93,7 +93,7 @@ def run(config: dict[str, str], data: Path, action: Action) -> str:
         return "Desktop session unavailable · check connection or sign in again"
 
 
-def session(config: dict[str, str], data: Path, action: Action) -> str:
+def session(config: dict[str, str], data: Path, action: Action, *, workspace: UUID | None = None) -> str:
     project = config["url"]
     service = "Throwaway:" + project
     credentials = vault()
@@ -135,7 +135,7 @@ def session(config: dict[str, str], data: Path, action: Action) -> str:
         if action == "login":
             snapshot(data, project, "", [])
             credentials.set_password(service, "refresh", current.refresh_token)
-        if action != "sync":
+        if action not in ("sync", "ingest", "retrieve"):
             return "Connected"
 
         response = http.get(
@@ -147,5 +147,20 @@ def session(config: dict[str, str], data: Path, action: Action) -> str:
         ids = [str(UUID(row["workspace_id"])) for row in response.json()]
         if response.headers.get("content-range", "").split("/")[-1] != str(len(ids)):
             return "Incomplete membership response · cache unchanged"
+        if action in ("ingest", "retrieve"):
+            if workspace is None or str(workspace) not in ids:
+                return "Workspace not authorized"
+            from .fixture import publish
+
+            try:
+                return publish(
+                    http,
+                    project,
+                    {**headers, "Authorization": "Bearer " + current.access_token},
+                    workspace,
+                    data if action == "ingest" else None,
+                )
+            except (ValueError, OSError, httpx.HTTPError, KeyError):
+                return "Cloud fixture unverified - check source, permission and connectivity before retry"
         snapshot(data, project, user.id, ids)
         return f"Memberships refreshed: {len(ids)}"

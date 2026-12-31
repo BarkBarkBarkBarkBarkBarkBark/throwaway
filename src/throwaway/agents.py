@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -61,15 +62,22 @@ def inspect_client(client: str, resources: Path) -> str:
             details.append(f"Throwaway listed {listed}/{len(expected)}")
             cache = Path(os.environ.get("CODEX_HOME", home / ".codex")) / "plugins/cache"
             names = {p.parent.name for p in cache.glob("*/superpowers/*/skills/*/SKILL.md")}
-            count = sum(f"/{name}/SKILL.md" in text for name in names)
+            details.append(f"Superpowers cached names {len(names)}")
+            entries = set(re.findall(r"(?m)^- superpowers:([\w-]+):", text))
             details.append(
-                f"Superpowers listed {count}/{len(names)} cached" if names else "Superpowers cache absent"
+                f"CLI prompt names {len(entries)} Superpowers skills"
+                if entries
+                else "CLI prompt omitted Superpowers"
             )
-            if count < len(names):
-                try:
-                    local = prompt_inventory(cwd, executable, "--disable", "remote_plugin")
-                    found = sum(f"/{name}/SKILL.md" in local for name in names)
-                    details.append(f"codex --disable remote_plugin lists {found}/{len(names)}")
-                except (ValueError, OSError, subprocess.SubprocessError):
-                    details.append("local plugin probe unavailable")
-    return "; ".join(details + ["invocation, adherence and benefit untested"])
+            details.append("Desktop discovery unknown")
+            try:
+                inventory = native_json(
+                    cwd, executable, "plugin", "list", "--marketplace", "openai-curated-remote", "--json"
+                )
+                plugin_info = next(p for p in inventory["installed"] if p["name"] == "superpowers")
+                details.append(
+                    f"remote {plugin_info['version']} installed={plugin_info['installed']} enabled={plugin_info['enabled']}"
+                )
+            except (StopIteration, KeyError, TypeError, ValueError, OSError, subprocess.SubprocessError):
+                details.append("remote plugin status unknown")
+    return "; ".join(details + ["successful read, invocation, adherence and benefit untested"])
