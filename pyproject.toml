@@ -27,10 +27,11 @@ packages = ["src/throwaway"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "skills" = "throwaway/skills"
+"standards/libraries.yaml" = "throwaway/standards/libraries.yaml"
 "AGENTS.md" = "throwaway/AGENTS.md"
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/skills", "/AGENTS.md", "/github_access_smoke.py", "/README.md", "/pyproject.toml"]
+include = ["/src", "/skills", "/standards/libraries.yaml", "/AGENTS.md", "/github_access_smoke.py", "/README.md", "/pyproject.toml"]
 
 [tool.uv]
 cache-keys = [
@@ -38,6 +39,7 @@ cache-keys = [
   { file = "src/throwaway/*.py" },
   { file = "AGENTS.md" },
   { file = "skills/*/SKILL.md" },
+  { file = "standards/libraries.yaml" },
 ]
 
 [dependency-groups]

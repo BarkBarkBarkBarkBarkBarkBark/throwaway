@@ -98,3 +98,14 @@ test('canonical guidance connects discovery, human review and the scientific ski
   assert.match(read('skills/discover-before-build/SKILL.md'), /review record/);
   assert.match(read('skills/scientific-computing/SKILL.md'), /AGENTS\.md/);
 });
+
+test('reviewed API records retain source, status and verification evidence', () => {
+  const { reviews } = parse(read('standards/libraries.yaml'));
+  assert.ok(reviews.length);
+  for (const record of reviews) {
+    assert.ok(['candidate', 'evaluated', 'preferred', 'replacement-candidate'].includes(record.status));
+    for (const url of [record.upstream, record.docs]) assert.equal(new URL(url).protocol, 'https:');
+    assert.ok(record.version && record.license && record.symbols.length && record.limits && record.decision);
+    assert.ok(read(record.evidence).length);
+  }
+});

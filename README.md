@@ -55,7 +55,7 @@ Open a fresh terminal after installation.
 
 ```powershell
 throwaway setup          # launch once, safe to repeat
-throwaway status --json  # fresh checks (doctor is an alias)
+throwaway status --json  # fresh checks (doctor adds an agent inventory check)
 throwaway orient         # print the same prompt with fresh checks
 throwaway skills --json
 ```
@@ -172,3 +172,12 @@ Run `python -m examples.response` from the project root for the synthetic
 The canonical rules live in AGENTS.md. Merge them into your user guidance
 without overwriting personal instructions. Use the Skills CLI command above
 with `--global` instead of `--project` for per-user installation.
+
+## Agent diagnostics
+
+Use **Check agent skills** in the tray or `throwaway doctor --json` to
+compare installed files with fresh CLI inventories. These checks do not run
+a model or certify compliance. See [audit and behavioral tests](docs/agent-audit.md).
+Use `throwaway libraries` to consult the shared registry. Review changes in
+`standards/libraries.yaml` with source, version, overlap, limitations and test
+evidence. Installation and personal cloud approval are separate decisions.

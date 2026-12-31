@@ -5,6 +5,7 @@ on:
       - 'src/**'
       - 'examples/**'
       - 'skills/**'
+      - 'standards/libraries.yaml'
       - 'tests/*.py'
       - 'AGENTS.md'
       - 'github_access_smoke.py'
@@ -28,8 +29,8 @@ jobs:
       - run: python -m uv sync --locked --no-editable
       - run: python -m uv pip check --python .venv/Scripts/python.exe
       - run: .venv/Scripts/ruff check src tests examples
-      - run: .venv/Scripts/ruff format --check src/throwaway/cloud.py examples tests/test_cloud.py tests/test_response.py
-      - run: .venv/Scripts/mypy examples src/throwaway/cloud.py
+      - run: .venv/Scripts/ruff format --check src/throwaway/cloud.py src/throwaway/agents.py examples tests/test_agents.py tests/orientation_live.py tests/evaluate_skills.py tests/test_cloud.py tests/test_response.py
+      - run: .venv/Scripts/mypy examples src/throwaway/cloud.py src/throwaway/agents.py
       - run: .venv/Scripts/python -m unittest discover -s tests
       - run: python github_access_smoke.py --self-test
       - run: .venv/Scripts/throwaway skills --json

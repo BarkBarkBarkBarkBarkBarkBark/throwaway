@@ -12,10 +12,13 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="throwaway")
-    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "login", "logout", "sync"])
+    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "libraries", "login", "logout", "sync"])
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    if args.command in ("login", "logout", "sync"):
+    if args.command == "libraries":
+        registry = (core.RESOURCES / "standards/libraries.yaml").read_text(encoding="utf8")
+        print(json.dumps({"yaml": registry}) if args.json else registry)
+    elif args.command in ("login", "logout", "sync"):
         from . import cloud
         result = cloud.run(core.settings(), core.DATA, args.command)
         print(json.dumps({"action": args.command, "result": result}) if args.json else result)
@@ -37,7 +40,7 @@ def main():
             subprocess.Popen([pythonw, "-I", "-m", "throwaway", "tray"], cwd=core.DATA.parent)
             print("Look for the teal T in the notification area. Right-click to connect services.")
     else:
-        states = dict(core.checks())
+        states = dict(core.checks(audit_agents=args.command == "doctor"))
         if args.command == "orient":
             result = core.orientation(states)
             print(json.dumps({"prompt": result}) if args.json else result)

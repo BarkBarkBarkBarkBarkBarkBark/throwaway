@@ -134,6 +134,12 @@ class Tray:
             self.refresh.set()
         Thread(target=worker, daemon=True).start()
 
+    def audit(self):
+        def report():
+            lines = [f"{name} - {core.probe(check)}" for name, check in core.agent_probes().items()]
+            ctypes.windll.user32.MessageBoxW(None, "\n\n".join(lines), "Throwaway agent discovery", 0)
+        Thread(target=report, daemon=True).start()
+
     def toggle_startup(self):
         try:
             startup.set_enabled(startup.current() != startup.COMMAND)
@@ -161,6 +167,7 @@ class Tray:
                 Item("Enable local API · Settings → Advanced",
                      open_url("https://www.zotero.org/support/dev/web_api/v3/local_api")))),
             Item("Check connections now", self.refresh.set),
+            Item("Check agent skills", self.audit),
             sep,
             Item("Find MCP servers", open_url("https://registry.modelcontextprotocol.io/")),
             Item("Set up MCP in Codex", open_url("https://developers.openai.com/codex/mcp/")),

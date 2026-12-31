@@ -14,3 +14,46 @@ preferences:
     use_when: Access the Zotero Web API when an integration needs it.
   - packages: [Rust, C++, rustfmt, Clippy, clang-format, clang-tidy]
     use_when: Profiled native hot paths or required SDK bindings; compare with the existing reference.
+
+# Source-backed records supplement the existing preferences. A reviewed entry
+# is not personal approval or permission to install, execute, or upload.
+reviews:
+  - package: httpx
+    status: evaluated
+    version: "0.28.1"
+    upstream: https://github.com/encode/httpx
+    docs: https://www.python-httpx.org/advanced/transports/
+    license: BSD-3-Clause
+    language: Python
+    capabilities: [authenticated HTTP, deterministic transport tests]
+    symbols: ["httpx.Client(timeout=8, follow_redirects=False)", "httpx.MockTransport(handler)"]
+    decision: Already used by Supabase Auth. Reuse for desktop membership requests and simulate network failures in tests.
+    limits: HTTP success alone cannot prove identity or membership.
+    evidence: tests/test_cloud.py
+    reviewed: "2026-12-31"
+  - package: uv
+    status: preferred
+    version: "0.14.0"
+    upstream: https://github.com/astral-sh/uv
+    docs: https://docs.astral.sh/uv/reference/cli/
+    license: MIT OR Apache-2.0
+    language: CLI
+    capabilities: [dependency integrity, environment inspection, update discovery]
+    symbols: ["uv pip check --python", "uv lock --check", "uv tree --outdated"]
+    decision: Existing project installer also checks locked dependencies. No second environment manager required.
+    limits: Dependency consistency cannot prove integration health.
+    evidence: .github/workflows/companion.yml
+    reviewed: "2026-12-31"
+  - package: statistics
+    status: evaluated
+    version: "3.12.8"
+    upstream: https://github.com/python/cpython
+    docs: https://docs.python.org/3.12/library/statistics.html
+    license: PSF-2.0
+    language: Python
+    capabilities: [median, robust central tendency]
+    symbols: ["statistics.median(data)"]
+    decision: Built-in median works on short sample sequences without an array dependency.
+    limits: Reject nonfinite inputs first. Consider NumPy for axis operations.
+    evidence: tests/test_response.py
+    reviewed: "2026-12-31"

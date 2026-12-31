@@ -112,9 +112,21 @@ def probe(check):
         return "Unavailable"
 
 
-def checks():
-    with ThreadPoolExecutor(max_workers=len(PROBES)) as pool:
-        jobs = {pool.submit(probe, fn): name for name, fn in PROBES.items()}
+def agent_probes():
+    from .agents import inspect_client
+
+    return {
+        "Codex skills": lambda: inspect_client("codex", RESOURCES),
+        "Copilot skills": lambda: inspect_client("copilot", RESOURCES),
+    }
+
+
+def checks(*, audit_agents=False):
+    probes = PROBES.copy()
+    if audit_agents:
+        probes.update(agent_probes())
+    with ThreadPoolExecutor(max_workers=len(probes)) as pool:
+        jobs = {pool.submit(probe, fn): name for name, fn in probes.items()}
         for job in as_completed(jobs):
             yield jobs[job], job.result()
 
@@ -149,6 +161,12 @@ that existing files must be reviewed before applying these drafts.
 
 Throwaway is optional. If available, run throwaway status --json to refresh this snapshot.
 {summary}. Connection checks do not authorize access. Supabase reachability is not login.
-Use throwaway skills to discover bundled guidance if installed. Apply relevant principles:
+For this setup use your native skill tool first. The exact skill names are
+`using-superpowers` and `documentation`. Use only the namespace shown by your client.
+Never guess a prefix. Retrieve each once. Use the advertised paths
+if the client provides file access instead. Read only relevant SKILL.md files once,
+never scan the disk. If unavailable, say which retrieval failed and continue safely.
+For substantial work use discover-before-build. For inventory gaps use throwaway doctor
+--json once. A listing alone is not invocation. Apply the following principles:
 
 {principles}"""
