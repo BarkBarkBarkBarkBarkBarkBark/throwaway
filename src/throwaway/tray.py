@@ -1,17 +1,18 @@
 """Windows notification area adapter. All checks run outside the menu thread."""
 import ctypes
 import os
-from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
 import sys
-from threading import Event, Thread
 import webbrowser
+from pathlib import Path
+from threading import Event, Thread
 
 import pyperclip
 from PIL import Image, ImageDraw
-from pystray import Icon, Menu, MenuItem as Item
+from pystray import Icon, Menu
+from pystray import MenuItem as Item
 
 from . import core, startup
 
@@ -122,6 +123,17 @@ class Tray:
             self.refresh.set()
         Thread(target=edit, daemon=True).start()
 
+    def desktop(self, action):
+        def worker():
+            from . import cloud
+            try:
+                result = cloud.run(core.settings(), core.DATA, action)
+                self.icon.notify(result)
+            except Exception:
+                self.icon.notify("Check project settings")
+            self.refresh.set()
+        Thread(target=worker, daemon=True).start()
+
     def toggle_startup(self):
         try:
             startup.set_enabled(startup.current() != startup.COMMAND)
@@ -138,6 +150,9 @@ class Tray:
                 Item("Sign in with GitHub CLI", github_login),
                 Item("Open GitHub", open_url("https://github.com/")))),
             Item(self.label("Supabase"), Menu(
+                Item("Sign in on this device", lambda: self.desktop("login")),
+                Item("Refresh workspace memberships", lambda: self.desktop("sync")),
+                Item("Forget desktop credentials", lambda: self.desktop("logout")),
                 Item("View or sign in to browser account", sign_in),
                 Item("Configure hosted project…", self.project_dialog),
                 Item("Dashboard", open_url("https://supabase.com/dashboard")))),

@@ -11,6 +11,10 @@ function Invoke-ThrowawayUv {
     }
     if ($LASTEXITCODE -ne 0) { throw 'uv failed. Check the output above.' }
 }
+if ($env:CI -or -not [Environment]::UserInteractive -or [Console]::IsInputRedirected) {
+    Write-Host 'Skipping optional Throwaway installation in noninteractive mode.'
+    return
+}
 if ((Read-Host 'Install Throwaway for your Windows account and start its tray? [y/N]') -notmatch '^(y|yes)$') {
     return
 }

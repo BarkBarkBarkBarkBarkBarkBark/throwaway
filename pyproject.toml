@@ -10,6 +10,10 @@ dependencies = [
   "pystray==0.19.5; sys_platform == 'win32'",
   "pillow==13.0.0; sys_platform == 'win32'",
   "pyperclip==1.11.0; sys_platform == 'win32'",
+  "supabase-auth==2.34.3",
+  "httpx==0.28.1",
+  "keyring>=25.7.0 ; sys_platform == 'win32'",
+  "filelock>=4.7.0",
 ]
 
 [project.scripts]
@@ -35,3 +39,22 @@ cache-keys = [
   { file = "AGENTS.md" },
   { file = "skills/*/SKILL.md" },
 ]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.5.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 110
+
+[tool.mypy]
+python_version = "3.12"
+check_untyped_defs = true
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.format]
+line-ending = "auto"

@@ -1,9 +1,9 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 from . import core
 
@@ -12,10 +12,16 @@ def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="throwaway")
-    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure"])
+    parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "login", "logout", "sync"])
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    if args.command == "skills":
+    if args.command in ("login", "logout", "sync"):
+        from . import cloud
+        result = cloud.run(core.settings(), core.DATA, args.command)
+        print(json.dumps({"action": args.command, "result": result}) if args.json else result)
+        if not result.startswith(("Connected", "Memberships refreshed:", "Desktop credentials removed")):
+            raise SystemExit(1)
+    elif args.command == "skills":
         result = sorted(p.parent.name for p in (core.RESOURCES / "skills").glob("*/SKILL.md"))
         print(json.dumps(result) if args.json else "\n".join(result))
     elif args.command in ("setup", "tray", "configure"):

@@ -33,7 +33,7 @@ connection. Amber indicates partial setup or an outstanding check.
 - **Supabase** accepts your hosted project URL and public `sb_publishable_` key.
   Optionally enter your trusted HTTPS sign-in site. The check reads Auth settings,
   confirms GitHub OAuth is enabled and checks anonymous rejection. Browser login
-  stays in the browser. Desktop sessions, RLS verification and sync are pending.
+  stays in the browser. Use the separate desktop login below for a device session.
 - **Zotero** opens the desktop app or download. Enable the local API in Settings
   → Advanced. The check requests one item from your local user library on
   loopback. No items are retained. An empty library is valid.
@@ -45,7 +45,7 @@ connection. Amber indicates partial setup or an outstanding check.
   these as project skills, see below.
 
 Machine state lives in `%LOCALAPPDATA%\Throwaway` (project settings and the
-latest check per integration in SQLite). No automatic indexing, cloud writes,
+latest check per integration and refreshed workspace IDs in SQLite). No automatic indexing, cloud writes,
 account switching, or repository markers. The prompt includes check labels and
 engineering guidance, without credentials, local paths or account identifiers.
 
@@ -144,3 +144,31 @@ one API with Context7. The hosted server receives the search terms. Keep
 private material local. The discovery skill uses gh for GitHub discovery
 and checks candidate APIs against maintained documentation. Remove the
 connection with `codex mcp remove context7`. Throwaway does not require it.
+
+## Desktop access and review
+
+Once per Supabase project, authorize the exact additional redirect
+`http://127.0.0.1:43879/auth/callback` in Authentication → URL Configuration.
+Retain the web callback and GitHub provider settings. Do not use a wildcard.
+Use **Supabase → Sign in on this device** or run `throwaway login` on Windows.
+The SDK opens GitHub OAuth with PKCE and waits up to two minutes for the
+loopback callback. Verify the selected GitHub account. Only the refresh token
+is retained in Windows Credential Manager, scoped to the project on this PC.
+One active account per Supabase project is supported. Sign out before changing
+accounts or project settings.
+
+- `throwaway status --json` checks a stored session against Supabase Auth.
+- `throwaway sync --json` explicitly refreshes only your authorized workspace
+  membership IDs in SQLite. This does not publish data or recover indexes.
+- `throwaway logout` removes the local credential and cached memberships for
+  this project. It does not revoke other sessions. Run it before uninstalling.
+
+The tray orientation proposes changes for existing guidance and treats
+`.throwaway` or `.throwaway.toml` as metadata only. Registration, personal
+skill sync and cross-machine knowledge publication are pending.
+
+Run `python -m examples.response` from the project root for the synthetic
+[review example](docs/reuse-review.md). Use `uv sync --locked` for development.
+The canonical rules live in AGENTS.md. Merge them into your user guidance
+without overwriting personal instructions. Use the Skills CLI command above
+with `--global` instead of `--project` for per-user installation.

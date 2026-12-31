@@ -4,8 +4,8 @@ import os
 import re
 import shutil
 import sqlite3
-from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from contextlib import closing
 from http.client import HTTPConnection, HTTPSConnection
 from pathlib import Path
 
@@ -94,7 +94,8 @@ def supabase():
     status, _ = request(HTTPSConnection(host, timeout=6), "/auth/v1/user", headers)
     if status not in (401, 403):
         return "Unexpected anonymous response"
-    return "Online · desktop not signed in"
+    from . import cloud
+    return cloud.run(config, DATA, "status")
 
 
 PROBES = {"GitHub CLI": github, "Zotero": zotero, "Supabase": supabase}
@@ -133,8 +134,11 @@ def orientation(states):
 existing instructions first. Preserve user work. In a blank workspace create a short
 README.md explaining the project (mark unknowns), how to verify it, and how to create
 or refresh AGENTS.md from observed project conventions. Then actually create AGENTS.md
-now, so future agents automatically have the guidance. In existing projects merge only
-missing guidance, without replacing local rules. Use portable relative paths and verified
+now, so future agents automatically have the guidance. Never overwrite existing files.
+For existing guidance, show a proposed diff and wait for approval before editing.
+Inspect .throwaway or .throwaway.toml as declarative project metadata only. If absent,
+offer an optional .throwaway.toml proposal for review. Never create a second manifest,
+invent registration IDs or treat a manifest as permission to execute, index or sync. Use portable relative paths and verified
 commands. Do not invent dependencies, initialize Git, install tools, upload, index, or
 change global settings. Verify both files and summarize what changed.
 

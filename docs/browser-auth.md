@@ -56,7 +56,24 @@ locally at refs/archive/engram/7d27ea9, outside the main branch.
 The portability amendment makes Supabase authoritative for future shared
 knowledge. The current SQLite database stores machine health only. Existing
 installation and orientation work independently. The manifest, registration,
-profile separation, desktop login, durable publication queue, revision cache
+profile separation, durable publication queue, revision cache
 and cross-machine recovery tests remain separate work. Read-only grants cannot
 support publication. Introduce narrowly authorized writes only after a separate
 schema review. A browser cookie cannot establish tray identity.
+
+## Deployment rehearsal
+
+The production domain was observed serving Throwaway 8b48895. Anonymous
+checks returned the account page, an empty session, and 404 for both old
+evidence routes and the disabled isolation fixture. A local rehearsal started
+the existing Engram build, the Throwaway build, then Engram again on the same
+loopback port. All three served the expected branding, returned anonymous
+sessions and redirected to Supabase with the correct callback. No OAuth
+response was followed. This is not a production rollback or two-user RLS test.
+
+Before any live rollback, verify the previous known-good deployment still
+exists in the same Vercel project and meets the current access policy.
+Use the deployment rollback control only with approval. Repeat the anonymous
+and signed-in checks, including the expected routing for that version.
+Reverting to Engram would restore evidence routes. Keep its repository
+available until the authenticated checks and rollback decision are complete.

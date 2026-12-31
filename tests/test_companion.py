@@ -1,9 +1,9 @@
 import os
-from pathlib import Path
 import sqlite3
-from contextlib import closing
 import tempfile
 import unittest
+from contextlib import closing
+from pathlib import Path
 from unittest.mock import patch
 
 from throwaway import core
@@ -25,6 +25,8 @@ class Companion(unittest.TestCase):
         self.assertNotIn(str(Path.home()), text)
         self.assertNotIn(str(Path.cwd()), text)
         self.assertIn("two complete portable drafts", text)
+        self.assertIn(".throwaway.toml", text)
+        self.assertIn("wait for approval", text)
 
     def test_empty_workspace(self):
         self.assertEqual(core.supabase(), "Set up project")
@@ -40,8 +42,9 @@ class Companion(unittest.TestCase):
     def test_auth_requires_anonymous_rejection(self):
         core.configure(url="https://x.supabase.co", key=("sb_publishable_" + "0" * 20))
         for code, expected in [(401, "Online · desktop not signed in"), (200, "Unexpected anonymous response")]:
-            with patch.object(core, "request", side_effect=[
+            with patch("throwaway.cloud.vault") as vault, patch.object(core, "request", side_effect=[
                 (200, {"external": {"github": True}}), (code, {})]):
+                vault.return_value.get_password.return_value = None
                 self.assertEqual(core.supabase(), expected)
 
     def test_no_secret_errors(self):

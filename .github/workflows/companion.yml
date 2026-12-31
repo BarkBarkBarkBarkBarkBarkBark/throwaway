@@ -3,6 +3,7 @@ on:
   push:
     paths: &inputs
       - 'src/**'
+      - 'examples/**'
       - 'skills/**'
       - 'tests/*.py'
       - 'AGENTS.md'
@@ -25,6 +26,10 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install uv==0.14.0
       - run: python -m uv sync --locked --no-editable
+      - run: python -m uv pip check --python .venv/Scripts/python.exe
+      - run: .venv/Scripts/ruff check src tests examples
+      - run: .venv/Scripts/ruff format --check src/throwaway/cloud.py examples tests/test_cloud.py tests/test_response.py
+      - run: .venv/Scripts/mypy examples src/throwaway/cloud.py
       - run: .venv/Scripts/python -m unittest discover -s tests
       - run: python github_access_smoke.py --self-test
       - run: .venv/Scripts/throwaway skills --json

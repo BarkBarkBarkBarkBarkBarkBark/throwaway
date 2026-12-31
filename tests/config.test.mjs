@@ -88,3 +88,13 @@ test('fresh Git project can install one or all skills and resolve activation con
   ], { cwd, env, encoding: 'utf8' });
   assert.match(compliance, /rejects a stale write/);
 });
+
+test('canonical guidance connects discovery, human review and the scientific skill', () => {
+  const guidance = read('AGENTS.md');
+  for (const required of ['discover-before-build', 'source links', 'concrete gap',
+    'typed', 'scientific intent', 'Superpowers']) {
+    assert.ok(guidance.includes(required), 'Missing policy reference ' + required);
+  }
+  assert.match(read('skills/discover-before-build/SKILL.md'), /review record/);
+  assert.match(read('skills/scientific-computing/SKILL.md'), /AGENTS\.md/);
+});

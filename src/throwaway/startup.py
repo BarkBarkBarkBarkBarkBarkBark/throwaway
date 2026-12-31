@@ -1,8 +1,8 @@
 """Opt-in, per-user Windows startup. Only manage our exact launch command."""
-from pathlib import Path
 import subprocess
 import sys
 import winreg
+from pathlib import Path
 
 KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 NAME = "Throwaway"

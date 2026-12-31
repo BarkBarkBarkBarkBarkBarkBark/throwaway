@@ -5,6 +5,19 @@ description: Discover and rank previously unknown GitHub repositories, libraries
 
 # Discover before build
 
+## When required
+
+Use before substantial new functionality. For a narrow library choice, start
+with the standard library and installed tools. Compare their maintained sources
+and test the smallest relevant behavior. Use the broader search below for
+unknown solutions. Skip discovery for trivial edits.
+
+Include a short review record in the PR or project notes. Give the requirement,
+source links and exact versions, alternatives evaluated, checks and results,
+choice, and any remaining uncertainty. For substantial custom code explain the
+specific gap and why an adapter cannot cover it. Human reviewers judge fit and
+readability. Neither file length nor dependency counts establish quality.
+
 ## Discover
 
 1. Extract must-haves, preferences, exclusions, runtime/platform, license constraints, and a minimal acceptance check. Check the project and approved local sources first.
