@@ -44,7 +44,37 @@ before changing roles. Do not apply this as a general writer policy.
 The first attempt uses a membership GET, source GET, symbol GET, at most one
 POST and one verification GET plus authentication. A retry with a committed
 row uses three GETs plus authentication. Source payload is 873 bytes before
-metadata. Cloud billing, real-user isolation and clean-device tests are pending.
+metadata. Real-user isolation and clean-device tests are pending.
+
+## TA-014 verification record
+
+The isolated Baddog project `throwaway-gate` has both migrations, one
+incomplete HTTPX source and one workspace member. The operator verified
+GitHub OAuth. The database confirmed a GitHub identity and session matching
+the signed-in GitHub CLI account. Anonymous source access previously returned
+401. RLS remains enabled on all four tables.
+
+A live SQL transaction set the authenticated role and simulated the member
+claim, inserted the pinned method, read exactly one matching SHA-256 digest
+and rolled back. A separate query confirmed zero symbols afterward. This
+exercises database policies only. No desktop bearer token was used.
+
+For the pending end-to-end check, use an isolated desktop profile configured
+through `throwaway configure` with the gate project's hosted URL and
+publishable key. Keep credentials and workspace IDs outside Git. Allow
+`http://127.0.0.1:43879/auth/callback` and run `throwaway login`, then
+`throwaway sync` before steps 1 and 2 above. Use the same authorized identity
+on a clean profile for step 2. The previous desktop configuration remains
+untouched. Real second-user denial is explicitly deferred until before
+expansion. It does not block this commit.
+
+The client reuses the membership count check for sources and symbols through
+[HTTPX 0.28.1](https://github.com/encode/httpx/releases/tag/0.28.1) from
+`standards/libraries.yaml`. A two-row limit alone cannot detect a truncated
+response. Missing or inconsistent totals now stop reconciliation before
+staging or publication. MockTransport covers truncated results and a lost
+acknowledgement. PGlite passed with the pinned cache and synthetic identities.
+Neither check establishes a successful authenticated cloud publication.
 
 ## Reuse decision and local test
 

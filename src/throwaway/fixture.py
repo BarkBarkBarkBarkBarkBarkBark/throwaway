@@ -46,22 +46,28 @@ def publish(
     """None means read only. Reconcile a lost response before considering any insert."""
     api = project + "/rest/v1/"
     scope = {"workspace_id": "eq." + str(workspace)}
-    sources = (
-        http.get(
-            api + "sources",
-            headers=headers,
-            params={
-                **scope,
-                "select": "id",
-                "repository": "eq.encode/httpx",
-                "repository_url": "eq." + URL,
-                "active_revision": "eq." + REVISION,
-                "index_state": "eq.incomplete",
-                "limit": "2",
-            },
-        )
-        .raise_for_status()
-        .json()
+
+    def fetch(table: str, filters: dict[str, str]) -> list[dict]:
+        response = http.get(
+            api + table,
+            headers={**headers, "Prefer": "count=exact"},
+            params={**scope, **filters, "limit": "2"},
+        ).raise_for_status()
+        rows = response.json()
+        total = response.headers.get("content-range", "").partition("/")[2]
+        if not isinstance(rows, list) or total != str(len(rows)):
+            raise ValueError("Incomplete cloud response")
+        return rows
+
+    sources = fetch(
+        "sources",
+        {
+            "select": "id",
+            "repository": "eq.encode/httpx",
+            "repository_url": "eq." + URL,
+            "active_revision": "eq." + REVISION,
+            "index_state": "eq.incomplete",
+        },
     )
     if len(sources) != 1:
         return "Expected one authorized HTTPX fixture source"
@@ -69,20 +75,13 @@ def publish(
     expected = dict(FIELDS, workspace_id=str(workspace), source_id=source)
 
     def read():
-        return (
-            http.get(
-                api + "symbols",
-                headers=headers,
-                params={
-                    **scope,
-                    "source_id": "eq." + source,
-                    "revision": "eq." + REVISION,
-                    "select": ",".join(expected) + ",source_text",
-                    "limit": "2",
-                },
-            )
-            .raise_for_status()
-            .json()
+        return fetch(
+            "symbols",
+            {
+                "source_id": "eq." + source,
+                "revision": "eq." + REVISION,
+                "select": ",".join(expected) + ",source_text",
+            },
         )
 
     rows = read()

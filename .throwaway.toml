@@ -63,5 +63,5 @@ pending = "Release rollback rehearsal plus separate budgeted tests/evaluate_skil
 
 [protected.TA-014]
 acceptance = "Publish only to a member workspace via authenticated Supabase. Verify pinned partial data from the server after retries and from a client without a staging file. Never mark the repository complete."
-tests = ["test_cloud.DesktopTests.test_missing_membership", "test_fixture.FixtureTests.test_untrusted_cache", "test_fixture.FixtureTests.test_retry_and_clean_read"]
-pending = "Run tests/fixture_rls.mjs and verify the one-repository fixture with two real identities and an independent clean client before expansion. No bulk publication."
+tests = ["test_cloud.DesktopTests.test_missing_membership", "test_fixture.FixtureTests.test_untrusted_cache", "test_fixture.FixtureTests.test_retry_and_clean_read", "test_fixture.FixtureTests.test_truncated_cloud_result_blocks_insert", "test_fixture.FixtureTests.test_missing_source_total_stops_before_symbol_lookup", "test_fixture.FixtureTests.test_clean_client_never_publishes_on_miss"]
+pending = "Verify desktop publication, retry and clean-client retrieval. Second-user isolation deferred until before expansion. No bulk publication."
