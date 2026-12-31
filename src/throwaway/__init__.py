@@ -1,0 +1,1 @@
+"""Throwaway engineering companion."""

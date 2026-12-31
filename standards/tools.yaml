@@ -1,0 +1,37 @@
+version: 1
+tools:
+  superpowers:
+    source: https://github.com/obra/superpowers
+    reviewed_ref: 522986dabe61efd8bee711a6ffe30df679cf6195
+    use_when: General engineering methodology through the agent's upstream plugin.
+  skills:
+    source: https://github.com/vercel-labs/skills
+    validation_version: "1.13.1"
+    use_when: Install selected Agent Skills into supported clients.
+  github-cli:
+    source: https://cli.github.com/
+    use_when: Default for authorized GitHub operations; use read-only searches and source inspection for discovery.
+  backstage:
+    source: https://backstage.io/docs/features/software-catalog/descriptor-format/
+    use_when: Repository-local component descriptors; a server is optional for shared discovery.
+  codegraphcontext:
+    source: https://github.com/CodeGraphContext/CodeGraphContext
+    use_when: Local, scoped structural code queries.
+  cocoindex-code:
+    source: https://github.com/cocoindex-io/cocoindex-code
+    use_when: Evaluate local semantic retrieval only after a measured gap.
+  just:
+    source: https://just.systems/
+    use_when: Project task recipes.
+  olivetin:
+    source: https://docs.olivetin.app/
+    use_when: Present explicitly approved launch actions; never execute discovered metadata.
+  supabase:
+    source: https://supabase.com/docs
+    use_when: Existing approved private sync or storage; local work must not depend on it.
+  zotero:
+    source: https://www.zotero.org/support/dev/web_api/v3/
+    use_when: Read approved collections and write only after explicit approval.
+  pubmed:
+    source: https://www.ncbi.nlm.nih.gov/books/NBK25501/
+    use_when: Official literature search and metadata.

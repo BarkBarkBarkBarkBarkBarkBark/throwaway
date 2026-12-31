@@ -1,0 +1,16 @@
+version: 1
+preferences:
+  - packages: [uv, Just, pnpm, Cargo, CMake]
+    use_when: Match the existing package and task ecosystem; commit appropriate locks.
+  - packages: [FastAPI, Pydantic, httpx, pytest, Ruff]
+    use_when: Python HTTP contracts, clients, tests and linting; do not add an API without a consumer.
+  - packages: [React, TypeScript, Vite, Dockview, Radix UI, openapi-typescript, Playwright, uPlot]
+    use_when: Typed frontend interfaces, dockable workbenches, accessible primitives, generated contracts, browser workflows and measured plotting needs; use only the relevant subset.
+  - packages: [NumPy, SciPy, SpikeInterface, PyNWB, h5py]
+    use_when: Numerical kernels, electrophysiology interfaces and NWB/HDF5 I/O; check the versions together.
+  - packages: [NeuroConv]
+    use_when: Supported conversions and alignment; evaluate against the input format, not as an assumed dependency.
+  - packages: [PyZotero]
+    use_when: Access the Zotero Web API when an integration needs it.
+  - packages: [Rust, C++, rustfmt, Clippy, clang-format, clang-tidy]
+    use_when: Profiled native hot paths or required SDK bindings; compare with the existing reference.

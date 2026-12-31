@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: example-service
+  description: Replace with the component's actual responsibility.
+spec:
+  type: service
+  owner: group:default/example-team
+  lifecycle: experimental

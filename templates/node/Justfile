@@ -1,0 +1,7 @@
+set windows-shell := ["cmd.exe", "/C"]
+
+setup:
+    npm ci --ignore-scripts
+
+check:
+    npm test

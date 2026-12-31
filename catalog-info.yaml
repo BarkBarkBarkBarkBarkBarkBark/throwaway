@@ -1,0 +1,9 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: engineering-configuration
+  description: Portable engineering instructions, specialist skills, and templates.
+spec:
+  type: library
+  owner: group:default/engineering
+  lifecycle: experimental

@@ -1,0 +1,150 @@
+"""Read-only integration probes and portable agent guidance."""
+import json
+import os
+import re
+import shutil
+import sqlite3
+from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from http.client import HTTPConnection, HTTPSConnection
+from pathlib import Path
+
+from . import github_access_smoke as gh
+
+PACKAGE = Path(__file__).resolve().parent
+RESOURCES = PACKAGE if (PACKAGE / "AGENTS.md").exists() else PACKAGE.parents[1]
+DATA = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local/share")) / "Throwaway"
+
+
+def settings():
+    path = DATA / "project.json"
+    if not path.exists():
+        return {}
+    return validate(**json.loads(path.read_text(encoding="utf8")))
+
+
+def validate(url, key, site=""):
+    url, site = url.strip().rstrip("/"), site.strip().rstrip("/")
+    if not re.fullmatch(r"https://[a-z0-9]+\.supabase\.co", url):
+        raise ValueError("Use the hosted Supabase project URL")
+    if not re.fullmatch(r"sb_publishable_[A-Za-z0-9_-]{12,}", key):
+        raise ValueError("Only a public sb_publishable_ key is accepted")
+    if site and not re.fullmatch(r"https://[A-Za-z0-9.-]+", site):
+        raise ValueError("Use the HTTPS origin of your existing sign-in app")
+    return dict(url=url, key=key, site=site)
+
+
+def configure(**options):
+    config = validate(**options)
+    DATA.mkdir(parents=True, exist_ok=True)
+    tmp = DATA / "project.tmp"
+    tmp.write_text(json.dumps(config), encoding="utf8")
+    tmp.replace(DATA / "project.json")
+
+
+def request(connection, path, headers):
+    try:
+        connection.request("GET", path, headers=headers)
+        response = connection.getresponse()
+        if response.status != 200:
+            return response.status, None
+        return 200, json.loads(response.read(131072))
+    finally:
+        connection.close()
+
+
+def github():
+    if not shutil.which("gh"):
+        return "Install GitHub CLI"
+    account, error = gh.api("user")
+    if error:
+        return "Sign in" if error in ("HTTP_401", "gh_command_failed") else "Unavailable"
+    if not isinstance(account.get("login"), str) or not account["login"]:
+        return "Invalid identity"
+    repo, error = gh.api("repos/" + gh.CONTROL)
+    if error or repo.get("full_name") != gh.CONTROL:
+        return "Public access failed"
+    return "Connected"
+
+
+def zotero():
+    status, items = request(HTTPConnection("127.0.0.1", 23119, timeout=4),
+                            "/api/users/0/items?limit=1&format=json&include=bib",
+                            {"Zotero-API-Version": "3"})
+    if status in (401, 403):
+        return "Enable local API"
+    if status == 200 and isinstance(items, list) and (
+        not items or isinstance(items[0], dict) and "key" in items[0]
+    ):
+        return "Connected"
+    return "Check local API"
+
+
+def supabase():
+    config = settings()
+    if not config:
+        return "Set up project"
+    host = config["url"].removeprefix("https://")
+    headers = {"apikey": config["key"]}
+    status, info = request(HTTPSConnection(host, timeout=6), "/auth/v1/settings", headers)
+    if status != 200:
+        return f"Auth settings HTTP {status}"
+    if info.get("external", {}).get("github") is not True:
+        return "Enable GitHub OAuth"
+    status, _ = request(HTTPSConnection(host, timeout=6), "/auth/v1/user", headers)
+    if status not in (401, 403):
+        return "Unexpected anonymous response"
+    return "Online · desktop not signed in"
+
+
+PROBES = {"GitHub CLI": github, "Zotero": zotero, "Supabase": supabase}
+
+
+def probe(check):
+    try:
+        return check()
+    except ConnectionRefusedError:
+        return "Not running"
+    except (ValueError, TypeError, AttributeError):
+        return "Check configuration"
+    except Exception:
+        return "Unavailable"
+
+
+def checks():
+    with ThreadPoolExecutor(max_workers=len(PROBES)) as pool:
+        jobs = {pool.submit(probe, fn): name for name, fn in PROBES.items()}
+        for job in as_completed(jobs):
+            yield jobs[job], job.result()
+
+
+def record(name, state):
+    DATA.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(DATA / "health.sqlite3")) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS health "
+                   "(name TEXT PRIMARY KEY, state TEXT, checked TEXT)")
+        db.execute("INSERT OR REPLACE INTO health VALUES (?, ?, CURRENT_TIMESTAMP)", (name, state))
+
+
+def orientation(states):
+    principles = (RESOURCES / "AGENTS.md").read_text(encoding="utf8").strip()
+    summary = ", ".join(f"{k} — {states.get(k, 'Unchecked')}" for k in PROBES)
+    return f"""Set up this workspace for future coding agents. Inspect the current directory and
+existing instructions first. Preserve user work. In a blank workspace create a short
+README.md explaining the project (mark unknowns), how to verify it, and how to create
+or refresh AGENTS.md from observed project conventions. Then actually create AGENTS.md
+now, so future agents automatically have the guidance. In existing projects merge only
+missing guidance, without replacing local rules. Use portable relative paths and verified
+commands. Do not invent dependencies, initialize Git, install tools, upload, index, or
+change global settings. Verify both files and summarize what changed.
+
+If you cannot inspect or write the workspace, do not claim files were saved. Return
+two complete portable drafts for a blank workspace, each headed by the literal filename
+README.md or AGENTS.md on its own line followed by a fenced markdown block. Explain
+that existing files must be reviewed before applying these drafts.
+
+Throwaway is optional. If available, run throwaway status --json to refresh this snapshot.
+{summary}. Connection checks do not authorize access. Supabase reachability is not login.
+Use throwaway skills to discover bundled guidance if installed. Apply relevant principles:
+
+{principles}"""

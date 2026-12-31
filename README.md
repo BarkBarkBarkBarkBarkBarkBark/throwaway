@@ -1,9 +1,80 @@
-# Portable engineering configuration
+# Throwaway
+
+A Windows tray companion for coding agents. Install once per Windows user.
+Left-click the teal **T** to copy a short onboarding prompt. Paste it into a
+fresh coding agent in your project. It asks the agent to inspect local guidance,
+write a concise README and create or merge AGENTS.md. Review the resulting diff.
+The tray itself never writes into your project.
+
+## Install from a reviewed checkout
+
+With [uv](https://docs.astral.sh/uv/) installed, run this in PowerShell from
+the checkout root. Review the script before running it.
+
+```powershell
+.\install.ps1
+```
+
+The script asks first, installs the local package with Python 3.12, adds the uv
+tool directory to your user PATH and starts the tray. No administrator access,
+Docker or local database server is required. Look under hidden notification
+icons. Right-click **Start at sign-in** to opt in to Windows startup.
+On another computer repeat the install and connect your accounts there.
+Cloning a repository never launches installers or sign-in flows.
+
+## Connect and customize
+
+Right-click the icon. Checks run at launch, every six hours and on **Check
+connections now**. Recheck after changing an integration. Green means a verified
+connection. Amber indicates partial setup or an outstanding check.
+
+- **GitHub CLI** opens the CLI download or its browser login. The check reads the
+  active GitHub identity and public repository metadata. Private access is separate.
+- **Supabase** accepts your hosted project URL and public `sb_publishable_` key.
+  Optionally enter your trusted HTTPS sign-in site. The check reads Auth settings,
+  confirms GitHub OAuth is enabled and checks anonymous rejection. Browser login
+  stays in the browser. Desktop sessions, RLS verification and sync are pending.
+- **Zotero** opens the desktop app or download. Enable the local API in Settings
+  → Advanced. The check requests one item from your local user library on
+  loopback. No items are retained. An empty library is valid.
+- **Find MCP servers** opens the official registry. **Set up MCP in Codex** opens
+  client instructions. **Search skills.sh** opens the community catalog.
+  Review permissions, source and versions before adding anything through your
+  client. The tray never installs or executes search results.
+- **Inspect bundled skills** opens a skill in Notepad for review. To install
+  these as project skills, see below.
+
+Machine state lives in `%LOCALAPPDATA%\Throwaway` (project settings and the
+latest check per integration in SQLite). No automatic indexing, cloud writes,
+account switching, or repository markers. The prompt includes check labels and
+engineering guidance, without credentials, local paths or account identifiers.
+
+## Commands and removal
+
+Open a fresh terminal after installation.
+
+```powershell
+throwaway setup          # launch once, safe to repeat
+throwaway status --json  # fresh checks (doctor is an alias)
+throwaway orient         # print the same prompt with fresh checks
+throwaway skills --json
+```
+
+For development use `uv sync --locked`, `uv run throwaway tray`,
+`uv run python -m unittest discover -s tests` and
+`python github_access_smoke.py --self-test`. The tray requires Windows and
+Tk for the project settings dialog. CLI checks also work without a desktop.
+
+To remove, uncheck **Start at sign-in** in the same installation, choose
+**Quit Throwaway**, then run `uv tool uninstall throwaway-companion`. Local
+settings remain available for reinstall. Remove only the Throwaway app data
+folder if you want to discard them. Other tools and logins are independent.
+
+## Engineering configuration
 
 Use upstream [Superpowers](https://github.com/obra/superpowers#installation) for
-the general engineering workflow. This repository adds seven specialist
-skills, technology preferences, and project templates. It ships no application,
-catalog server, or custom CLI.
+general workflow. This repository includes seven specialist skills, technology
+preferences and templates. The following project setup is optional.
 
 ## Use in a project
 
@@ -57,4 +128,19 @@ catalog server, or custom CLI.
   `just install` and `just update` reapply the specialist set in this checkout.
 - The original prototype and personal implementation ledger are preserved
   locally and excluded from the active distribution.
-# throwaway
+
+## Browser sign-in
+
+The standalone [Next.js app](apps/web) retains the existing Supabase GitHub
+callback. See the [Vercel cutover checklist](docs/browser-auth.md) before
+changing the deployment source. A desktop check of the public Auth endpoint
+cannot observe a browser session. No desktop token is exchanged.
+
+## Optional library documentation for Codex
+
+Run `codex mcp add context7 --url https://mcp.context7.com/mcp` once per user.
+Start a new Codex session and ask it to resolve a public library and query
+one API with Context7. The hosted server receives the search terms. Keep
+private material local. The discovery skill uses gh for GitHub discovery
+and checks candidate APIs against maintained documentation. Remove the
+connection with `codex mcp remove context7`. Throwaway does not require it.
