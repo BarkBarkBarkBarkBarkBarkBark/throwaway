@@ -10,7 +10,7 @@ class AgentEvidence(unittest.TestCase):
     def setUp(self):
         self.home = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.enterContext(patch.object(Path, "home", return_value=self.home))
-        self.enterContext(patch.dict("os.environ", {"CODEX_HOME": str(self.home / ".codex")}))
+        self.enterContext(patch.object(agents, "os")).environ = {"CODEX_HOME": str(self.home / ".codex")}
         self.enterContext(patch.object(agents.shutil, "which", return_value="test"))
         self.native = self.enterContext(patch.object(agents, "native_json"))
 

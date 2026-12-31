@@ -4,6 +4,7 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import closing
 from http.client import HTTPConnection, HTTPSConnection
@@ -137,6 +138,42 @@ def record(name, state):
         db.execute("CREATE TABLE IF NOT EXISTS health "
                    "(name TEXT PRIMARY KEY, state TEXT, checked TEXT)")
         db.execute("INSERT OR REPLACE INTO health VALUES (?, ?, CURRENT_TIMESTAMP)", (name, state))
+
+
+def search_upstreams(root: Path, term: str) -> list[str]:
+    """Search approved snapshot excerpts without executing upstream code."""
+    if not term.strip() or len(term.splitlines()) > 1:
+        raise ValueError("Use one nonempty search term")
+    if not root.is_dir():
+        raise FileNotFoundError("No local upstream catalog")
+    found = subprocess.run(
+        ["git", "grep", "--no-index", "-n", "-I", "-i", "-F", "-m", "2", "-e", term,
+         "--", "*/*/reference.txt", "*/*/overview.md", "*/*/paths.txt"],
+        cwd=root, capture_output=True, timeout=12, encoding="utf8", errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    if found.returncode not in (0, 1):
+        raise RuntimeError("Git search unavailable")
+    matches = []
+    for row in found.stdout.splitlines():
+        name, number, excerpt = row.split(":", 2)
+        meta = root / Path(name).parent / "provenance.json"
+        if not meta.is_file():
+            continue
+        record = json.loads(meta.read_text(encoding="utf8"))
+        if not re.fullmatch(r"[0-9a-f]{40}", record.get("sha", "")):
+            continue
+        if record.get("full_name") != Path(name).parent.as_posix():
+            continue
+        link = f"https://github.com/{record['full_name']}"
+        if name.endswith("reference.txt"):
+            link += f"/blob/{record['sha']}/{record['source']}#L{number}"
+        else:
+            link += f"/tree/{record['sha']}"
+        prefix = "[archived] " if record["archived"] else ""
+        safe = "".join(c for c in excerpt[:200] if c.isprintable())
+        matches.append(f"{prefix}{link}  {safe.strip()}")
+    return matches
 
 
 def orientation(states):

@@ -57,3 +57,9 @@ reviews:
     limits: Reject nonfinite inputs first. Consider NumPy for axis operations.
     evidence: tests/test_response.py
     reviewed: "2026-12-31"
+
+maintenance:
+  - package: openapi-typescript
+    status: replacement-candidate
+    source: https://github.com/openapi-ts/openapi-typescript
+    reason: Upstream archived. Review active consumers and compatibility before any migration.

@@ -14,7 +14,17 @@ def main():
     parser = argparse.ArgumentParser(prog="throwaway")
     parser.add_argument("command", choices=["setup", "tray", "status", "doctor", "orient", "skills", "configure", "libraries", "login", "logout", "sync"])
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--search", help="Find literal text in local public upstream snapshots")
     args = parser.parse_args()
+    if args.search is not None:
+        if args.command != "libraries":
+            parser.error("--search requires libraries")
+        try:
+            matches = core.search_upstreams(core.DATA / "upstreams", args.search)
+        except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+            parser.error(str(error))
+        print(json.dumps(matches) if args.json else "\n".join(matches))
+        return
     if args.command == "libraries":
         registry = (core.RESOURCES / "standards/libraries.yaml").read_text(encoding="utf8")
         print(json.dumps({"yaml": registry}) if args.json else registry)

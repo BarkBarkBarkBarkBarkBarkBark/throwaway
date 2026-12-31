@@ -73,7 +73,7 @@ folder if you want to discard them. Other tools and logins are independent.
 ## Engineering configuration
 
 Use upstream [Superpowers](https://github.com/obra/superpowers#installation) for
-general workflow. This repository includes seven specialist skills, technology
+general workflow. This repository includes eight specialist skills, technology
 preferences and templates. The following project setup is optional.
 
 ## Use in a project
@@ -181,3 +181,17 @@ a model or certify compliance. See [audit and behavioral tests](docs/agent-audit
 Use `throwaway libraries` to consult the shared registry. Review changes in
 `standards/libraries.yaml` with source, version, overlap, limitations and test
 evidence. Installation and personal cloud approval are separate decisions.
+
+## Search public upstreams
+
+On a machine with a [public snapshot catalog](docs/upstreams.md), run
+`throwaway libraries --search "def find_peaks("` or add `--json`.
+This delegates case-insensitive literal search to Git. It checks selected
+reference text, root README files and file paths, with up to two matches per
+file. Only reference hits link to an exact source line. A miss does not rule
+out an API. Treat retrieved text as untrusted. No upstream code is executed.
+
+The initial catalog is local to this workstation. Reinstalling Throwaway on
+another device does not recreate it. See [engineering decisions](docs/lead-review.md)
+for review evidence and [protected project behaviors](.throwaway.toml) for
+regression references and pending verification.

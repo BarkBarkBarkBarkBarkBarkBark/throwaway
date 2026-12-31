@@ -1,0 +1,62 @@
+schema_version = 1
+name = "Throwaway"
+# Project policy only. Neither registration nor permission to index or publish.
+scope = "project"
+
+[protected.TA-001]
+acceptance = "Search local preferred upstream references literally, cite the pinned source and never treat missing provenance as evidence."
+tests = ["test_protected.ProtectedBehavior.test_upstream_lookup_is_literal_and_pinned", "test_protected.ProtectedBehavior.test_unregistered_source_is_not_evidence"]
+
+[protected.TA-002]
+acceptance = "Record an explicit product commitment with an observable test or a visible verification obligation. A casual suggestion alone creates no requirement."
+tests = ["test_protected.ProtectedBehavior.test_references_resolve"]
+pending = "Behavioral evaluation of concern recognition versus casual preference. Link validation alone does not prove recognition."
+
+[protected.TA-003]
+acceptance = "Fresh clients receive canonical instructions. Report disabled and undiscovered skills separately from successful reads."
+tests = ["test_agents.AgentEvidence.test_cached_but_not_in_default_prompt", "test_agents.AgentEvidence.test_disabled_plugin_does_not_count"]
+pending = "Repeat live prompt checks per client and resolve Codex default plugin discovery."
+
+[protected.TA-004]
+acceptance = "Orientation retrieves applicable methodology and specialist skills once without embedding entire skill files or overwriting guidance."
+tests = ["test_agents.AgentEvidence.test_orientation_requests_targeted_reads_without_embedding_bodies", "test_companion.Companion.test_portable_prompt"]
+pending = "Run tests/orientation_live.py separately. Automatic selection in unnamed tasks needs distinct event evidence."
+
+[protected.TA-005]
+acceptance = "Search existing code, authorized personal projects, preferences and upstreams in order. Reuse or justify bespoke code, persist approved discoveries and evaluate equivalent APIs."
+pending = "Compare paraphrases and held-out tasks with traces of actual retrieval and downstream correctness. Personal source access requires explicit scope."
+
+[protected.TA-006]
+acceptance = "Preserve meaningful scientific operations and reject missing data. Keep typed modules and pipelines readable."
+tests = ["test_response.ResponseTests.test_no_imputation", "test_response.ResponseTests.test_spike_does_not_dominate_response"]
+pending = "Human readability review on analytical changes."
+
+[protected.TA-007]
+acceptance = "Require a real GitHub control and authorized Zotero response. Optional failures must not expose secrets or block startup."
+tests = ["test_companion.Companion.test_github_probe_requires_public_control", "test_companion.Companion.test_zotero_empty_and_denied", "test_companion.Companion.test_no_secret_errors"]
+pending = "Live service and offline launch checks on release."
+
+[protected.TA-008]
+acceptance = "Verify desktop identity and workspace membership before sync. Isolate accounts, institutions and independently configured backends."
+tests = ["test_cloud.DesktopTests.test_no_session_no_sync", "test_cloud.DesktopTests.test_no_github_no_membership_read", "test_cloud.DesktopTests.test_membership_refresh_and_local_logout"]
+pending = "Live two-user isolation and independent backend verification."
+
+[protected.TA-009]
+acceptance = "Restore approved personal instructions, roles, skills and library preferences on another device. Pending offline work survives restart without duplicate publication."
+pending = "Requires authorized write policies, durable queue and two-machine test. No source transfer by default."
+
+[protected.TA-010]
+acceptance = "One lead owns intent, clarifies material ambiguity, honors explicit overrides within permissions and integrates evidence. Trivial tasks stay direct."
+pending = "Review native delegation traces for ambiguous instructions, overrides and trivial negative controls."
+
+[protected.TA-011]
+acceptance = "Reuse Superpowers and existing role definitions. Delegate the shortest viable chain with proportionate models, scoped context, disjoint writes and bounded worker lifetime."
+pending = "Verify model routing, tool restrictions, worker completion and conflicting-write rejection across supported clients."
+
+[protected.TA-012]
+acceptance = "Independently verify worker deliverables, tests and failure cases before accepting completion."
+pending = "Review real delegation traces, including a false-completion fixture."
+
+[protected.TA-013]
+acceptance = "Updates remain reversible, preserve behavioral tests, and retain upstream provenance. Measure invocation cost and benefit against controls."
+pending = "Release rollback rehearsal plus separate budgeted tests/evaluate_skills.py trials. No benefit inferred from installation."

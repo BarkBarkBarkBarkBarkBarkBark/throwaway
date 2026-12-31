@@ -8,6 +8,7 @@ on:
       - 'standards/libraries.yaml'
       - 'tests/*.py'
       - 'AGENTS.md'
+      - '.throwaway.toml'
       - 'github_access_smoke.py'
       - 'pyproject.toml'
       - 'uv.lock'
